@@ -41,6 +41,11 @@
     "contributes": {
         "commands": [
             {
+                "command": "codeTransform.choose",
+                "title": "Choose Transform...",
+                "category": "Code Transform"
+            },
+            {
                 "command": "codeTransform.camelCase",
                 "title": "camelCase",
                 "category": "Code Transform"

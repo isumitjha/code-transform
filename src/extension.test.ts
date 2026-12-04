@@ -1,17 +1,22 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ExtensionContext } from "vscode";
+import manifest from "../package.json";
 import { activate } from "./extension";
-import { TRANSFORMS } from "./transforms";
+import { CHOOSE_COMMAND, TRANSFORMS } from "./transforms";
 
 type FakeSelection = { text: string; isEmpty: boolean };
 type Builder = { replace: (selection: FakeSelection, text: string) => void };
+type Item = { label: string; command: string };
 
 // A stand-in for the parts of the VS Code API that src/extension.ts uses.
 const host = vi.hoisted(() => ({
     commands: new Map<string, () => Promise<void>>(),
+    executed: [] as string[],
     editor: undefined as unknown,
     info: [] as string[],
     warnings: [] as string[],
+    offered: [] as Item[],
+    choose: (_items: Item[]): Item | undefined => undefined,
 }));
 
 vi.mock("vscode", () => ({
@@ -20,6 +25,9 @@ vi.mock("vscode", () => ({
             host.commands.set(id, callback);
             return { dispose: () => undefined };
         },
+        executeCommand: async (id: string) => {
+            host.executed.push(id);
+        },
     },
     window: {
         get activeTextEditor() {
@@ -27,10 +35,17 @@ vi.mock("vscode", () => ({
         },
         showInformationMessage: (message: string) => host.info.push(message),
         showWarningMessage: (message: string) => host.warnings.push(message),
+        showQuickPick: async (items: Item[]) => {
+            host.offered = items;
+            return host.choose(items);
+        },
     },
 }));
 
-activate({ subscriptions: [] } as unknown as ExtensionContext);
+activate({
+    subscriptions: [],
+    extension: { packageJSON: manifest },
+} as unknown as ExtensionContext);
 
 /** Opens an editor with one selection per text; returns the edits applied to it. */
 function openEditor(
@@ -56,14 +71,16 @@ const run = (name: string) => host.commands.get(`codeTransform.${name}`)?.();
 
 describe("activate", () => {
     beforeEach(() => {
+        host.executed = [];
         host.info = [];
         host.warnings = [];
     });
 
     it("registers a command for every transform", () => {
-        expect([...host.commands.keys()]).toEqual(
-            Object.keys(TRANSFORMS).map((name) => `codeTransform.${name}`),
-        );
+        expect([...host.commands.keys()]).toEqual([
+            ...Object.keys(TRANSFORMS).map((name) => `codeTransform.${name}`),
+            CHOOSE_COMMAND,
+        ]);
     });
 
     it("transforms every selection in a single edit", async () => {
@@ -130,5 +147,18 @@ describe("activate", () => {
         openEditor(["b\na"], { applies: false });
         await run("sortLines");
         expect(host.warnings).toEqual([expect.stringContaining("The text was not changed")]);
+    });
+
+    it("lists every transform in a quick pick and runs the chosen one", async () => {
+        host.choose = (items) => items.find((item) => item.label === "snake_case");
+        await host.commands.get(CHOOSE_COMMAND)?.();
+        expect(host.offered).toHaveLength(Object.keys(TRANSFORMS).length);
+        expect(host.executed).toEqual(["codeTransform.snakeCase"]);
+    });
+
+    it("runs nothing when the quick pick is closed", async () => {
+        host.choose = () => undefined;
+        await host.commands.get(CHOOSE_COMMAND)?.();
+        expect(host.executed).toEqual([]);
     });
 });

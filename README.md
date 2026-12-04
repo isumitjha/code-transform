@@ -9,7 +9,7 @@ VS Code has its own **Transform to … Case** commands, but each one recognises 
 
 ## Commands
 
-Open the Command Palette (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>, or <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> on macOS) and type `Code Transform`. No command has a keyboard shortcut by default; add your own with **Preferences: Open Keyboard Shortcuts**.
+Open the Command Palette (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>, or <kbd>Cmd</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd> on macOS) and type `Code Transform`, or run **Code Transform: Choose Transform...** to pick from a list of only the transforms. No command has a keyboard shortcut by default. To reach every transform with one key, open **Preferences: Open Keyboard Shortcuts**, search for `codeTransform.choose` and press the keys you want.
 
 ### Case
 
@@ -135,10 +135,6 @@ code --extensionDevelopmentPath="$PWD"
 ```
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
-
-## Roadmap
-
-- A quick pick that lists every transform
 
 ## License
 
