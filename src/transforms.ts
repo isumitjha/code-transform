@@ -27,3 +27,15 @@ export const TRANSFORMS: Record<string, Transform> = {
     encodeUrl,
     decodeUrl,
 };
+
+/** The command that lists every transform in a quick pick. */
+export const CHOOSE_COMMAND = "codeTransform.choose";
+
+/** Quick pick entries for the transform commands in package.json, in the order it lists them. */
+export function menuItems(
+    contributed: { command: string; title: string }[],
+): { label: string; command: string }[] {
+    return contributed
+        .filter(({ command }) => command !== CHOOSE_COMMAND)
+        .map(({ command, title }) => ({ label: title, command }));
+}

@@ -5,7 +5,7 @@ import {
     type TextEditorOptions,
     window,
 } from "vscode";
-import { TRANSFORMS, type Transform } from "./transforms";
+import { CHOOSE_COMMAND, menuItems, TRANSFORMS, type Transform } from "./transforms";
 
 export function activate(context: ExtensionContext): void {
     for (const [name, transform] of Object.entries(TRANSFORMS)) {
@@ -13,6 +13,15 @@ export function activate(context: ExtensionContext): void {
             commands.registerCommand(`codeTransform.${name}`, () => run(transform)),
         );
     }
+    context.subscriptions.push(
+        commands.registerCommand(CHOOSE_COMMAND, async () => {
+            const items = menuItems(context.extension.packageJSON.contributes.commands);
+            const choice = await window.showQuickPick(items, {
+                placeHolder: "Choose a transform for the selected text",
+            });
+            if (choice) await commands.executeCommand(choice.command);
+        }),
+    );
 }
 
 /**
