@@ -1,0 +1,108 @@
+{
+    "name": "code-transform",
+    "displayName": "Code Transform",
+    "version": "0.1.0",
+    "private": true,
+    "description": "Convert case, sort lines in natural order and escape JSON strings in every selection, offline",
+    "publisher": "isumitjha",
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "https://github.com/isumitjha/code-transform"
+    },
+    "engines": {
+        "vscode": "^1.101.0"
+    },
+    "categories": [
+        "Other"
+    ],
+    "keywords": [
+        "camelCase",
+        "snake_case",
+        "kebab-case",
+        "case conversion",
+        "sort lines",
+        "natural sort",
+        "json escape",
+        "multi-cursor"
+    ],
+    "main": "./dist/extension.js",
+    "files": [
+        "dist/**/*.js",
+        "CHANGELOG.md",
+        "LICENSE"
+    ],
+    "activationEvents": [],
+    "capabilities": {
+        "untrustedWorkspaces": {
+            "supported": true
+        }
+    },
+    "contributes": {
+        "commands": [
+            {
+                "command": "codeTransform.camelCase",
+                "title": "camelCase",
+                "category": "Code Transform"
+            },
+            {
+                "command": "codeTransform.pascalCase",
+                "title": "PascalCase",
+                "category": "Code Transform"
+            },
+            {
+                "command": "codeTransform.snakeCase",
+                "title": "snake_case",
+                "category": "Code Transform"
+            },
+            {
+                "command": "codeTransform.constantCase",
+                "title": "CONSTANT_CASE",
+                "category": "Code Transform"
+            },
+            {
+                "command": "codeTransform.kebabCase",
+                "title": "kebab-case",
+                "category": "Code Transform"
+            },
+            {
+                "command": "codeTransform.titleCase",
+                "title": "Title Case",
+                "category": "Code Transform"
+            },
+            {
+                "command": "codeTransform.sortLines",
+                "title": "Sort Lines (Natural Order)",
+                "category": "Code Transform"
+            },
+            {
+                "command": "codeTransform.escapeJson",
+                "title": "Escape JSON String",
+                "category": "Code Transform"
+            },
+            {
+                "command": "codeTransform.unescapeJson",
+                "title": "Unescape JSON String",
+                "category": "Code Transform"
+            }
+        ]
+    },
+    "scripts": {
+        "lint": "biome check",
+        "format": "biome check --write",
+        "typecheck": "tsc --noEmit",
+        "test": "vitest run",
+        "dev": "tsc -p tsconfig.build.json --watch",
+        "build": "tsc -p tsconfig.build.json",
+        "check": "npm run lint && npm run typecheck && npm run test && npm run build",
+        "vscode:prepublish": "node --eval \"fs.rmSync('dist', { recursive: true, force: true })\" && npm run build",
+        "package": "vsce package --no-dependencies --out dist/"
+    },
+    "devDependencies": {
+        "@biomejs/biome": "2.6.10",
+        "@types/vscode": "1.101.0",
+        "@vscode/vsce": "^4.1.1",
+        "typescript": "~7.0.2",
+        "vitest": "^5.1.2"
+    }
+}

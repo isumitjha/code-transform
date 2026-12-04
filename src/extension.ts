@@ -1,0 +1,44 @@
+import { commands, type ExtensionContext, type Selection, window } from "vscode";
+import { TRANSFORMS, type Transform } from "./transforms";
+
+export function activate(context: ExtensionContext): void {
+    for (const [name, transform] of Object.entries(TRANSFORMS)) {
+        context.subscriptions.push(
+            commands.registerCommand(`codeTransform.${name}`, () => run(transform)),
+        );
+    }
+}
+
+/**
+ * Transforms every selection of the active editor in a single edit, so one undo reverts all of
+ * them. Empty selections are skipped. If any selection is invalid input, nothing changes and a
+ * warning says why.
+ */
+async function run(transform: Transform): Promise<void> {
+    const editor = window.activeTextEditor;
+    if (!editor || editor.selections.every((selection) => selection.isEmpty)) {
+        void window.showInformationMessage("Select the text to transform first.");
+        return;
+    }
+    const edits: [Selection, string][] = [];
+    for (const selection of editor.selections) {
+        if (selection.isEmpty) continue;
+        const before = editor.document.getText(selection);
+        const result = transform(before);
+        if (typeof result !== "string" && !result.ok) {
+            void window.showWarningMessage(result.message);
+            return;
+        }
+        const after = typeof result === "string" ? result : result.text;
+        if (after !== before) edits.push([selection, after]);
+    }
+    if (edits.length === 0) return;
+    const applied = await editor.edit((builder) => {
+        for (const [selection, text] of edits) builder.replace(selection, text);
+    });
+    if (!applied) {
+        void window.showWarningMessage(
+            "The text was not changed: the document is read-only or changed meanwhile.",
+        );
+    }
+}
