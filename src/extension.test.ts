@@ -33,9 +33,13 @@ vi.mock("vscode", () => ({
 activate({ subscriptions: [] } as unknown as ExtensionContext);
 
 /** Opens an editor with one selection per text; returns the edits applied to it. */
-function openEditor(texts: string[], applies = true): [string, string][][] {
+function openEditor(
+    texts: string[],
+    { applies = true, options = { insertSpaces: true, tabSize: 4, indentSize: 4 } } = {},
+): [string, string][][] {
     const edits: [string, string][][] = [];
     host.editor = {
+        options,
         selections: texts.map((text) => ({ text, isEmpty: text === "" })),
         document: { getText: (selection: FakeSelection) => selection.text },
         edit: async (build: (builder: Builder) => void) => {
@@ -110,8 +114,20 @@ describe("activate", () => {
         ]);
     });
 
+    it("lays out JSON with the editor's indentation", async () => {
+        const json = '{"a":[1]}';
+        let edits = openEditor([json], {
+            options: { insertSpaces: true, tabSize: 4, indentSize: 2 },
+        });
+        await run("formatJson");
+        expect(edits).toEqual([[[json, '{\n  "a": [\n    1\n  ]\n}']]]);
+        edits = openEditor([json], { options: { insertSpaces: false, tabSize: 4, indentSize: 4 } });
+        await run("formatJson");
+        expect(edits).toEqual([[[json, '{\n\t"a": [\n\t\t1\n\t]\n}']]]);
+    });
+
     it("warns when the editor does not apply the edit", async () => {
-        openEditor(["b\na"], false);
+        openEditor(["b\na"], { applies: false });
         await run("sortLines");
         expect(host.warnings).toEqual([expect.stringContaining("The text was not changed")]);
     });

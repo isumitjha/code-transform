@@ -3,7 +3,7 @@
     "displayName": "Code Transform",
     "version": "0.1.0",
     "private": true,
-    "description": "Convert case, sort lines in natural order, escape JSON strings and encode Base64 or URLs in every selection, offline",
+    "description": "Convert case, sort lines in natural order, format JSON and encode Base64 or URLs in every selection, offline",
     "publisher": "isumitjha",
     "license": "MIT",
     "repository": {
@@ -83,6 +83,16 @@
             {
                 "command": "codeTransform.unescapeJson",
                 "title": "Unescape JSON String",
+                "category": "Code Transform"
+            },
+            {
+                "command": "codeTransform.formatJson",
+                "title": "Format JSON",
+                "category": "Code Transform"
+            },
+            {
+                "command": "codeTransform.minifyJson",
+                "title": "Minify JSON",
                 "category": "Code Transform"
             },
             {
