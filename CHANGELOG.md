@@ -7,6 +7,7 @@ Notable changes to this project. The format follows [Keep a Changelog](https://k
 ### Added
 
 - Base64 Encode, Base64 Decode, URL Encode and URL Decode. Decoding accepts Base64URL, missing padding and line breaks; input that does not decode to UTF-8 text shows a warning and changes nothing.
+- Format JSON and Minify JSON for JSON selected in any file. Numbers, escapes and key order stay as written, and a syntax error is reported with its line and column.
 
 ## [0.1.0]
 

@@ -1,4 +1,10 @@
-import { commands, type ExtensionContext, type Selection, window } from "vscode";
+import {
+    commands,
+    type ExtensionContext,
+    type Selection,
+    type TextEditorOptions,
+    window,
+} from "vscode";
 import { TRANSFORMS, type Transform } from "./transforms";
 
 export function activate(context: ExtensionContext): void {
@@ -20,11 +26,12 @@ async function run(transform: Transform): Promise<void> {
         void window.showInformationMessage("Select the text to transform first.");
         return;
     }
+    const indent = indentation(editor.options);
     const edits: [Selection, string][] = [];
     for (const selection of editor.selections) {
         if (selection.isEmpty) continue;
         const before = editor.document.getText(selection);
-        const result = transform(before);
+        const result = transform(before, indent);
         if (typeof result !== "string" && !result.ok) {
             void window.showWarningMessage(result.message);
             return;
@@ -41,4 +48,11 @@ async function run(transform: Transform): Promise<void> {
             "The text was not changed: the document is read-only or changed meanwhile.",
         );
     }
+}
+
+/** One level of indentation as the editor would insert it. */
+function indentation(options: TextEditorOptions): string {
+    if (options.insertSpaces === false) return "\t";
+    const size = typeof options.indentSize === "number" ? options.indentSize : options.tabSize;
+    return " ".repeat(typeof size === "number" ? size : 4);
 }

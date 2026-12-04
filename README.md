@@ -53,6 +53,29 @@ becomes `He said \"hi\"\nC:\\temp`. **Unescape JSON String** turns it back, with
 
 Input that is not a valid JSON string, such as an unescaped quote or an unknown escape like `\x`, shows a warning that names the character and changes nothing.
 
+### JSON formatting
+
+**Format JSON** lays out the selected JSON with the editor's indentation, and **Minify JSON** puts it on one line. Both work in any file, such as a request body in a test, a log or a Markdown document.
+
+```json
+{"id":12345678901234567890,"tags":["a","b"],"empty":{}}
+```
+
+becomes
+
+```json
+{
+    "id": 12345678901234567890,
+    "tags": [
+        "a",
+        "b"
+    ],
+    "empty": {}
+}
+```
+
+They work on the text instead of parsing it into values, so large numbers such as 64-bit IDs, string escapes and key order stay exactly as written. Whitespace around the selected JSON is kept. Invalid JSON changes nothing and shows where the problem is: `[1, 2,]` gives `Not valid JSON at line 1, column 7 of the selection: expected a value.`
+
 ### Base64 and URLs
 
 | Command | Before | After |
@@ -115,7 +138,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ## Roadmap
 
-- Format and minify JSON, with the position of any syntax error
 - A quick pick that lists every transform
 
 ## License
