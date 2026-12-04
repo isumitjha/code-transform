@@ -1,4 +1,5 @@
 import { camelCase, constantCase, kebabCase, pascalCase, snakeCase, titleCase } from "./case";
+import { decodeBase64, decodeUrl, encodeBase64, encodeUrl } from "./encoding";
 import { escapeJson, unescapeJson } from "./json";
 import { sortLines } from "./lines";
 
@@ -18,4 +19,8 @@ export const TRANSFORMS: Record<string, Transform> = {
     sortLines,
     escapeJson,
     unescapeJson,
+    encodeBase64,
+    decodeBase64,
+    encodeUrl,
+    decodeUrl,
 };

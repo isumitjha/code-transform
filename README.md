@@ -3,7 +3,7 @@
 [![CI](https://github.com/isumitjha/code-transform/actions/workflows/ci.yml/badge.svg)](https://github.com/isumitjha/code-transform/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-A VS Code extension for the small text chores that otherwise send you to a website or a one-off script: turning a list of words into identifiers, converting between naming styles, sorting lines in natural order and escaping text for a JSON string. Every command works on all selections at once, is undone in one step, and runs offline on the selected text only.
+A VS Code extension for the small text chores that otherwise send you to a website or a one-off script: turning a list of words into identifiers, converting between naming styles, sorting lines in natural order, escaping text for a JSON string and decoding a Base64 value. Every command works on all selections at once, is undone in one step, and runs offline on the selected text only.
 
 VS Code has its own **Transform to … Case** commands, but each one recognises only some styles: Transform to Snake Case turns `userId` into `user_id` but leaves `user-id` and `user id` as they are, and Transform to Camel Case turns `USER_ID` into `USERID`. There is no CONSTANT_CASE, and **Sort Lines Ascending** puts `file10` before `file2`. The case commands here share one word splitter, so any style converts to any other.
 
@@ -53,6 +53,17 @@ becomes `He said \"hi\"\nC:\\temp`. **Unescape JSON String** turns it back, with
 
 Input that is not a valid JSON string, such as an unescaped quote or an unknown escape like `\x`, shows a warning that names the character and changes nothing.
 
+### Base64 and URLs
+
+| Command | Before | After |
+| ------- | ------ | ----- |
+| Code Transform: Base64 Encode | `héllo wörld` | `aMOpbGxvIHfDtnJsZA==` |
+| Code Transform: Base64 Decode | `aMOpbGxvIHfDtnJsZA` | `héllo wörld` |
+| Code Transform: URL Encode | `café au lait & more` | `caf%C3%A9%20au%20lait%20%26%20more` |
+| Code Transform: URL Decode | `caf%C3%A9%20au%20lait%20%26%20more` | `café au lait & more` |
+
+Base64 works on the UTF-8 bytes of the text. Decoding accepts the standard and URL-safe (Base64URL) alphabets, with or without padding and line breaks, and warns instead of changing anything when the input is not Base64 or does not decode to UTF-8 text, such as an image. URL Encode escapes everything except letters, digits and `-_.!~*'()`, like `encodeURIComponent`, so the result is safe as a query value or path segment. URL Decode leaves `+` as it is, and points at a `%` that is not followed by two hex digits.
+
 ## Multiple cursors
 
 Every command transforms each selection separately, in one edit, so a single Undo reverts the whole command. If any selection cannot be transformed, nothing changes and a warning says why. Empty selections are left alone.
@@ -92,7 +103,7 @@ Requires Node.js 24 or newer.
 | `npm run check` | Lint, typecheck, test and build, as CI does |
 | `npm run package` | Build `dist/code-transform-<version>.vsix` |
 
-Each transform is a pure function in `src/case.ts`, `src/lines.ts` or `src/json.ts`, with its tests next to it. `src/extension.ts` only registers the commands and applies the results to the editor. `src/extension.test.ts` tests it against a stub of the `vscode` module, and `src/manifest.test.ts` checks that `package.json` declares exactly the commands that are registered. There are no integration tests that start VS Code itself (with `@vscode/test-electron`), so how VS Code applies the edit is not tested automatically.
+Each transform is a pure function in `src/case.ts`, `src/lines.ts`, `src/json.ts` or `src/encoding.ts`, with its tests next to it. `src/extension.ts` only registers the commands and applies the results to the editor. `src/extension.test.ts` tests it against a stub of the `vscode` module, and `src/manifest.test.ts` checks that `package.json` declares exactly the commands that are registered. There are no integration tests that start VS Code itself (with `@vscode/test-electron`), so how VS Code applies the edit is not tested automatically.
 
 The build is plain `tsc`: with no runtime dependencies there is nothing to bundle, so a bundler would only add a dependency. To try a change, keep `npm run dev` running and start VS Code with the extension loaded; after each change, run **Developer: Reload Window** in that window:
 
@@ -104,7 +115,6 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
 
 ## Roadmap
 
-- Base64 and URL encoding and decoding
 - Format and minify JSON, with the position of any syntax error
 - A quick pick that lists every transform
 

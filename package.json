@@ -3,7 +3,7 @@
     "displayName": "Code Transform",
     "version": "0.1.0",
     "private": true,
-    "description": "Convert case, sort lines in natural order and escape JSON strings in every selection, offline",
+    "description": "Convert case, sort lines in natural order, escape JSON strings and encode Base64 or URLs in every selection, offline",
     "publisher": "isumitjha",
     "license": "MIT",
     "repository": {
@@ -84,6 +84,26 @@
                 "command": "codeTransform.unescapeJson",
                 "title": "Unescape JSON String",
                 "category": "Code Transform"
+            },
+            {
+                "command": "codeTransform.encodeBase64",
+                "title": "Base64 Encode",
+                "category": "Code Transform"
+            },
+            {
+                "command": "codeTransform.decodeBase64",
+                "title": "Base64 Decode",
+                "category": "Code Transform"
+            },
+            {
+                "command": "codeTransform.encodeUrl",
+                "title": "URL Encode",
+                "category": "Code Transform"
+            },
+            {
+                "command": "codeTransform.decodeUrl",
+                "title": "URL Decode",
+                "category": "Code Transform"
             }
         ]
     },
@@ -100,6 +120,7 @@
     },
     "devDependencies": {
         "@biomejs/biome": "2.6.10",
+        "@types/node": "^22.20.7",
         "@types/vscode": "1.101.0",
         "@vscode/vsce": "^4.1.1",
         "typescript": "~7.0.2",
