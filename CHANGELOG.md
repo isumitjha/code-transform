@@ -4,6 +4,8 @@ Notable changes to this project. The format follows [Keep a Changelog](https://k
 
 ## [Unreleased]
 
+## [0.2.0]
+
 ### Added
 
 - Base64 Encode, Base64 Decode, URL Encode and URL Decode. Decoding accepts Base64URL, missing padding and line breaks; input that does not decode to UTF-8 text shows a warning and changes nothing.
